@@ -70,9 +70,7 @@ class BookingApiTest {
         int originalSeats = showtime.getAvailableSeats();
         showtime.setAvailableSeats(3);
         showtimes.saveAndFlush(showtime);
-        long confirmedBefore = bookings.findAll().stream()
-                .filter(b -> b.getShowtime().getId().equals(12L) && b.getStatus().equals("CONFIRMED"))
-                .mapToLong(b -> b.getQuantity()).sum();
+        long confirmedBefore = bookings.confirmedQuantityForShowtime(12L);
 
         var pool = Executors.newFixedThreadPool(8);
         AtomicInteger succeeded = new AtomicInteger();
@@ -93,12 +91,11 @@ class BookingApiTest {
         }
         assertEquals(3, succeeded.get());
         assertEquals(0, showtimes.findById(12L).orElseThrow().getAvailableSeats());
-        long confirmedAfter = bookings.findAll().stream()
-                .filter(b -> b.getShowtime().getId().equals(12L) && b.getStatus().equals("CONFIRMED"))
-                .mapToLong(b -> b.getQuantity()).sum();
+        long confirmedAfter = bookings.confirmedQuantityForShowtime(12L);
         assertEquals(confirmedBefore + 3, confirmedAfter);
         var restored = showtimes.findById(12L).orElseThrow();
         restored.setAvailableSeats(originalSeats);
         showtimes.saveAndFlush(restored);
+        bookings.deleteAll(bookings.findByCustomer_IdAndShowtime_Id(2L, 12L));
     }
 }
