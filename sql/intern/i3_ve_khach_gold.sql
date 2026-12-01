@@ -1,11 +1,8 @@
 -- I3. Vé đã xác nhận của khách GOLD (xem đề). Viết MỘT câu SELECT bên dưới, kết thúc bằng dấu ;
-select b.id as booking_id,
-		c.full_name,
-        m.title,
-        b.total_amount
-from bookings b
-join customers c on b.customer_id = c.id
-join showtimes s on b.showtime_id = s.id
-join movies m on s.movie_id = m.id
-where b.status = "CONFIRMED" and c.member_level = "GOLD"
-order by total_amount desc, booking_id asc;
+SELECT b.id AS booking_id, c.full_name, m.title AS title, b.total_amount
+FROM bookings b
+JOIN customers c ON c.id = b.customer_id
+JOIN showtimes s ON s.id = b.showtime_id
+JOIN movies m ON m.id = s.movie_id
+WHERE b.status = 'CONFIRMED' AND c.member_level = 'GOLD'
+ORDER BY b.total_amount DESC, b.id ASC;

@@ -3,7 +3,7 @@ package vn.rikkei.cinemabox.showtime;
 import org.springframework.stereotype.Service;
 import vn.rikkei.cinemabox.common.ResourceNotFoundException;
 
-import java.util.Optional;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class RoomService {
@@ -14,9 +14,10 @@ public class RoomService {
         this.roomRepository = roomRepository;
     }
 
+    @Transactional(readOnly = true)
     public RoomResponse getRoomById(Long id){
         Room room = roomRepository.findById(id).orElseThrow(()
-                -> new ResourceNotFoundException("Không tìm thấy phòng với id này "));
-        return RoomResponse.from(room);
+                -> new ResourceNotFoundException("Không tìm thấy phòng id=" + id));
+        return RoomResponse.from(room, Math.toIntExact(roomRepository.countShowtimes(id)));
     }
 }

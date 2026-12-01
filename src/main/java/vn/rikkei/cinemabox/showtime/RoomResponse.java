@@ -9,7 +9,7 @@ public record RoomResponse (
         Integer totalSeats,
         Integer showtimeCount
 ) {
-    public static RoomResponse from(Room r) {
-        return new RoomResponse(r.getId(), r.getName(), r.getTotalSeats(), 0);
+    public static RoomResponse from(Room r, int showtimeCount) {
+        return new RoomResponse(r.getId(), r.getName(), r.getTotalSeats(), showtimeCount);
     }
 }
